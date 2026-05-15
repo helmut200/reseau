@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapport de Vulnérabilités - scanme.nmap.org</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; color: #333; }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .vuln-card { border: 1px solid #e0e0e0; border-radius: 5px; padding: 20px; margin-bottom: 20px; background-color: #f9f9f9; }
+        .vuln-card h2 { color: #c0392b; margin-top: 0; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 14px; margin-right: 10px; }
+        .badge-cvss { background-color: #f39c12; color: white; }
+        .badge-cve { background-color: #34495e; color: white; }
+        .steps { background-color: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; font-family: monospace; }
+        .steps ul { margin: 0; padding-left: 20px; }
+        .mitigations { background-color: #27ae60; color: #ecf0f1; padding: 15px; border-radius: 5px; font-family: monospace; }
+        .mitigations ul { margin: 0; padding-left: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Rapport d'Analyse : scanme.nmap.org</h1>
+    <p>Ce document a été généré automatiquement dans un but éducatif.</p>
+    
+    
+    <div class="vuln-card">
+        <h2>Hôte 45.33.32.156 - Port 22 (ssh) - Énumération d'utilisateurs via attaque par synchronisation dans OpenSSH</h2>
+        <div>
+            <span class="badge badge-cve">CVE-2015-6563</span>
+            <span class="badge badge-cvss">CVSS: 5.0</span>
+        </div>
+        <h3>Explication</h3>
+        <p>La version OpenSSH 6.6.1p1 est vulnérable à une attaque par énumération d'utilisateurs. Cette vulnérabilité, identifiée sous CVE-2015-6563, permet à un attaquant de déterminer si un nom d'utilisateur est valide sur le système en observant les différences subtiles dans les temps de réponse du serveur SSH lors des tentatives d'authentification. Lorsque l'attaquant soumet un nom d'utilisateur existant, le serveur peut prendre un chemin de code légèrement différent ou un temps légèrement plus long pour échouer l'authentification par mot de passe (par rapport à un nom d'utilisateur inexistant qui échoue plus rapidement). Bien que ces différences soient minimes, elles peuvent être exploitées par des outils automatisés pour dresser une liste de noms d'utilisateurs valides. Ces informations sont ensuite précieuses pour des attaques par force brute ou par dictionnaire ciblées sur des comptes existants.</p>
+        
+        <h3>Étapes d'exploitation théoriques</h3>
+        <div class="steps">
+            <ul>
+                
+                <li>L'attaquant prépare une liste de noms d'utilisateurs courants ou potentiels.</li>
+                
+                <li>L'attaquant utilise un outil de balayage (par exemple, `nmap` avec des scripts appropriés comme `ssh-auth-methods` ou `hydra`) pour tenter des connexions SSH avec chaque nom d'utilisateur de la liste, en utilisant des mots de passe invalides.</li>
+                
+                <li>L'attaquant analyse les réponses du serveur SSH, en notant les messages d'erreur et les délais de réponse pour chaque tentative.</li>
+                
+                <li>En comparant les différences de synchronisation ou de messages (par exemple, un délai plus long avant l'échec de l'authentification pour un utilisateur existant), l'attaquant peut identifier quels noms d'utilisateur sont valides sur le système cible.</li>
+                
+            </ul>
+        </div>
+        
+        <h3>Aides et Remédiations</h3>
+        <div class="mitigations">
+            <ul>
+                
+                <li>Mettre à jour OpenSSH vers une version plus récente (au moins 7.1 ou supérieure) qui corrige cette vulnérabilité et de nombreuses autres failles de sécurité.</li>
+                
+                <li>Si possible, désactiver l'authentification par mot de passe et n'autoriser que l'authentification par clé SSH, ce qui rend l'énumération d'utilisateurs moins utile.</li>
+                
+                <li>Implémenter un système de détection d'intrusion (IDS) ou un pare-feu applicatif (WAF) pour surveiller et bloquer les tentatives d'authentification multiples et les scans d'utilisateurs.</li>
+                
+                <li>Utiliser les directives `AllowUsers` ou `AllowGroups` dans le fichier `sshd_config` pour restreindre les utilisateurs autorisés à se connecter via SSH.</li>
+                
+                <li>Envisager d'utiliser des outils comme `fail2ban` pour bloquer temporairement les adresses IP qui tentent trop de connexions SSH infructueuses.</li>
+                
+            </ul>
+        </div>
+    </div>
+    
+    <div class="vuln-card">
+        <h2>Hôte 45.33.32.156 - Port 80 (http) - Déni de Service (DoS) via l'en-tête Range d'Apache</h2>
+        <div>
+            <span class="badge badge-cve">CVE-2013-5704</span>
+            <span class="badge badge-cvss">CVSS: 7.5</span>
+        </div>
+        <h3>Explication</h3>
+        <p>Le serveur Apache HTTP Server version 2.4.7 est vulnérable à une attaque par déni de service (DoS) exploitant une faiblesse dans la gestion des requêtes HTTP avec l'en-tête 'Range' (CVE-2013-5704). L'en-tête 'Range' est normalement utilisé par les clients pour demander des portions spécifiques d'un fichier (par exemple, pour la reprise de téléchargement ou le streaming). Cependant, les versions vulnérables d'Apache ne gèrent pas efficacement les requêtes 'Range' qui spécifient un très grand nombre de plages de bytes non superposées ou invalides. L'analyse et le traitement de ces requêtes malveillantes peuvent entraîner une consommation excessive de ressources CPU et de mémoire du serveur, le surchargeant et le rendant incapable de répondre aux requêtes légitimes, ce qui se traduit par un déni de service.</p>
+        
+        <h3>Étapes d'exploitation théoriques</h3>
+        <div class="steps">
+            <ul>
+                
+                <li>L'attaquant identifie une ressource web statique sur le serveur (par exemple, une image, un fichier HTML, un fichier CSS).</li>
+                
+                <li>L'attaquant construit une requête HTTP GET pour cette ressource en incluant un en-tête `Range` spécialement conçu qui contient un très grand nombre de plages de bytes non superposées ou invalides (par exemple, `Range: bytes=0-1,2-3,4-5,...,N-N+1`).</li>
+                
+                <li>L'attaquant envoie un grand nombre de ces requêtes malformées simultanément ou en rafale vers le serveur cible.</li>
+                
+                <li>Le serveur Apache, en tentant de traiter ces en-têtes complexes, va consommer une quantité disproportionnée de CPU et de mémoire, ce qui va dégrader ses performances ou le faire planter, entraînant un déni de service pour les utilisateurs légitimes.</li>
+                
+            </ul>
+        </div>
+        
+        <h3>Aides et Remédiations</h3>
+        <div class="mitigations">
+            <ul>
+                
+                <li>Mettre à jour Apache HTTP Server vers la dernière version stable (au moins 2.4.52 ou supérieure) qui inclut les correctifs pour cette vulnérabilité et d'autres problèmes de sécurité.</li>
+                
+                <li>Implémenter un pare-feu applicatif web (WAF) en amont du serveur Apache pour filtrer et bloquer les requêtes HTTP malformées ou suspectes, y compris celles qui abusent de l'en-tête 'Range'.</li>
+                
+                <li>Utiliser un module Apache tel que `mod_qos` pour limiter le nombre de requêtes simultanées, la taille des en-têtes et le comportement des clients, aidant ainsi à prévenir les attaques DoS.</li>
+                
+                <li>Configurer des limites strictes pour les requêtes HTTP dans le fichier de configuration d'Apache (httpd.conf), telles que `LimitRequestFieldSize` et `LimitRequestFields`, bien que cela puisse ne pas suffire pour bloquer toutes les variantes de cette attaque.</li>
+                
+                <li>Surveiller activement les journaux du serveur Apache et les métriques de performance pour détecter les signes d'une attaque par déni de service et prendre des mesures correctives rapides.</li>
+                
+            </ul>
+        </div>
+    </div>
+    
+</body>
+</html>

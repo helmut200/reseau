@@ -1,0 +1,4 @@
+python-nmap
+rich
+google-genai
+jinja2
